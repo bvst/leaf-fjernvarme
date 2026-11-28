@@ -1,0 +1,32 @@
+name = "leaf-fjernvarme"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Appen (PWA) serveres som statiske filer. /api/* og /hook/* går til Worker-en.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/hook/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "leaf"
+database_id = "00000000-0000-0000-0000-000000000000" # erstattes av scripts/setup-cloudflare.sh
+migrations_dir = "migrations"
+
+# Tidsplan, utløp av kommandoer og varsler sjekkes hvert minutt.
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+# wican | ovms | demo
+VEHICLE_ADAPTER = "demo"
+WICAN_DEVICE_ID = ""
+OVMS_USER = ""
+OVMS_VEHICLE = ""
+# Full base-URL til EMQX REST-API, f.eks. https://xxxx.ala.eu-central-1.emqxsl.com:8443/api/v5
+EMQX_API_URL = ""
+VAPID_SUBJECT = "https://leaf-fjernvarme.example"
+# Hemmeligheter (wrangler secret put): EMQX_APP_ID, EMQX_APP_SECRET, HOOK_SECRET, SETUP_CODE,
+# VAPID_PUBLIC_KEY, VAPID_PRIVATE_JWK

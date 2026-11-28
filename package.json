@@ -1,0 +1,28 @@
+{
+  "name": "leaf-fjernvarme",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --test-scheduled",
+    "deploy": "wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply leaf --local",
+    "db:migrate:remote": "wrangler d1 migrations apply leaf --remote",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "sim": "node scripts/simulator.mjs",
+    "seed:local": "node scripts/seed.mjs --local"
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "^13.3.3"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261128.1",
+    "http_ece": "^1.2.1",
+    "mqtt": "^5.16.1",
+    "playwright-core": "^1.65.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.169.0"
+  }
+}

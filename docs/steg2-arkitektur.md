@@ -168,3 +168,30 @@ Kilder:
 - EMQX-priser: https://docs.emqx.com/en/cloud/latest/price/pricing.html
 - EMQX-kvoter: https://docs.emqx.com/en/cloud/latest/create/restriction.html
 - HiveMQ FAQ: https://community.hivemq.com/t/frequently-asked-questions-hivemq-cloud/514
+
+## Tillegg (godkjent 28.11.2026)
+
+1. **Tidsplan i Europe/Oslo med sommertid.** Planen lagres som lokal tid («07:15», ukedager) og regnes om
+   til UTC for hver dato (`src/time.ts`, `src/schedule.ts`). Testet:
+   - dagene rundt overgangene (25.10.2026 og 28.3.2027)
+   - tid som ikke finnes (02:30 vår → 03:30)
+   - tvetydig tid (02:30 høst → første forekomst)
+   - plan rett etter midnatt (sendes kvelden før)
+2. **Retained etter dvale.** Broker-siden er verifisert lokalt. WiCAN-siden testes når enheten kommer,
+   og backend har en reserve: den sender på nytt etter 45 s tilkoblet uten kvittering. Se `docs/steg3b-retained-og-wican.md`.
+3. **Om klimaet faktisk gikk, og hvor lenge.** Hver endring i 0x54B åpner/lukker en klimaøkt (`climate_sessions`).
+   En kommando er først «bekreftet» når bilen rapporterer ønsket tilstand. Kvittering fra WiCAN alene
+   gir status `acked`, og uten bekreftelse innen 4 min blir den `failed`. Appen viser øktene med start, slutt,
+   varighet og kilde (tidsplan / appen / bilen).
+4. **Push-varsel ved feilet planlagt oppvarming.** Web Push med VAPID, kryptert i Worker-en
+   (`src/push.ts`, testet mot `http_ece`). Varsel sendes én gang når en planlagt kommando
+   - utløper uten svar,
+   - avvises av WiCAN (`no_ack`), eller
+   - kvitteres uten at klimaet starter.
+
+   På iPhone krever det at appen er lagt til på Hjem-skjerm.
+
+Endringer etter verifisering mot lokal EMQX:
+- EMQX tillater alt som standard (svarteliste). Tilgangsreglene må avsluttes med **Deny `#` for alle**.
+- Webhook-handlingen må ha body `${.}`. Tom body ga `{}`.
+- EMQX holder webhook-meldinger i kø (inntil 45 s) hvis Worker-en ikke svarer, og sjekker forbindelsen hvert 15. s.
