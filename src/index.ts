@@ -1,5 +1,6 @@
 import { getAdapter } from "./adapters";
 import { handleAuth, isLoggedIn } from "./auth";
+import { applyBms, batteryView } from "./battery";
 import { applyInbound, createCommand, logEvent, MANUAL_EXP_MS, notifyAll, RATE_LIMIT_MS, tick, view } from "./core";
 import type { Env } from "./env";
 import { parseTime } from "./schedule";
@@ -21,7 +22,11 @@ async function hook(env: Env, req: Request): Promise<Response> {
     const payload = typeof m.payload === "string" ? m.payload : JSON.stringify(m.payload ?? "");
     const at = Number(m.timestamp) || Date.now();
     const inbound = adapter.ingest(m.topic, payload);
-    if (inbound) { await applyInbound(env, inbound, at); handled++; }
+    if (inbound) {
+      await applyInbound(env, inbound, at);
+      if (inbound.bms) await applyBms(env, inbound.bms, at);
+      handled++;
+    }
   }
   return json({ ok: true, handled });
 }
@@ -43,6 +48,12 @@ async function api(env: Env, req: Request, path: string): Promise<Response> {
   }
 
   if (path === "/api/state" && req.method === "GET") return json(await view(env));
+
+  if (path === "/api/battery" && req.method === "GET") {
+    const d = new URL(req.url).searchParams.get("days");
+    const days = d === "all" ? null : Math.min(Math.max(Number(d) || 365, 1), 3650);
+    return json(await batteryView(env, days));
+  }
 
   if (path === "/api/climate" && req.method === "POST") {
     const { action } = (await req.json()) as { action?: string };

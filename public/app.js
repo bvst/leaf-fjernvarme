@@ -1,4 +1,5 @@
 // Leaf fjernvarme – PWA. Ingen byggesteg, ingen avhengigheter.
+import { cellChart, lineChart } from "/charts.js";
 
 const $app = document.getElementById("app");
 const TZ = "Europe/Oslo";
@@ -7,6 +8,11 @@ const DAY_LABELS = ["M", "T", "O", "T", "F", "L", "S"];
 const DAY_NAMES = ["mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag", "søndag"];
 
 let view = null;
+let battery = null;
+let page = location.hash === "#batteri" ? "battery" : "main";
+let range = "365";
+let showTable = false;
+let lastSig = "";
 let busy = false;
 let pollTimer = null;
 
@@ -236,17 +242,27 @@ function pushHtml() {
     <p class="note">${perm === "denied" ? "Varsler er blokkert i innstillingene." : "Du får varsel hvis planlagt oppvarming feiler."}</p>`;
 }
 
-function render() {
-  const v = view;
-  if (!v) return;
+function headerHtml(v) {
   const dev = v.state.device;
   const devText = dev?.value ? "tilkoblet" : dev ? `sover · sett ${ago(dev.at)}` : "aldri sett";
-  $app.innerHTML = `
+  return `
     <header>
       <h1>Leaf</h1>
       <span class="device"><span class="dot ${dev?.value ? "on" : ""}"></span>${esc(devText)}</span>
     </header>
-    ${v.adapter === "demo" ? `<p class="banner">Demomodus: testdata, ingen bil tilkoblet.</p>` : ""}
+    <nav class="tabs" aria-label="Sider">
+      <a href="#" ${page === "main" ? 'aria-current="page"' : ""}>Varme</a>
+      <a href="#batteri" ${page === "battery" ? 'aria-current="page"' : ""}>Batterihelse</a>
+    </nav>
+    ${v.adapter === "demo" ? `<p class="banner">Demomodus: testdata, ingen bil tilkoblet.</p>` : ""}`;
+}
+
+function render() {
+  const v = view;
+  if (!v) return;
+  if (page === "battery") return renderBattery();
+  $app.innerHTML = `
+    ${headerHtml(v)}
     ${failureBanner(v)}
     <section class="hero">${heroHtml(v)}</section>
     ${cards(v)}
@@ -259,12 +275,83 @@ function render() {
     <footer><button class="btn link" id="logout">Logg ut</button></footer>`;
 }
 
+// ------------------------------------------------------------ batterihelse
+
+const nf = (n, d) => (n == null ? "–" : fmtNum(n, d));
+const dateShort = (ms) => new Intl.DateTimeFormat("nb-NO", { timeZone: TZ, day: "numeric", month: "short", year: "2-digit" }).format(ms);
+
+function renderBattery() {
+  const b = battery;
+  if (!b) { $app.innerHTML = `${headerHtml(view)}<p class="loading" style="margin-top:20vh">Laster …</p>`; return; }
+  const L = b.latest;
+  const measured = b.lastMeasured
+    ? `Sist målt ${ago(b.lastMeasured)}. Måles bare når bilen er våken (lader, kjører eller har klima på), høyst én gang i timen.`
+    : "Ingen målinger ennå. Bilen må være våken (lading, kjøring eller klima) for at WiCAN skal lese batteriet.";
+  if (!L) {
+    $app.innerHTML = `${headerHtml(view)}<h2>Batterihelse</h2><div class="panel"><p class="viz-empty">${esc(measured)}</p></div>`;
+    return;
+  }
+  const H = b.history;
+  $app.innerHTML = `
+    ${headerHtml(view)}
+    <p class="note" style="margin-top:14px">${esc(measured)}</p>
+    <div class="grid">
+      <div class="card"><div class="label">SOH</div><div class="value">${nf(L.soh, 0)} %</div><div class="sub">bilens egen beregning</div></div>
+      <div class="card"><div class="label">Hx</div><div class="value">${nf(L.hx, 1)} %</div><div class="sub">som i LeafSpy</div></div>
+      <div class="card"><div class="label">Kapasitet</div><div class="value">${nf(L.ah, 1)} Ah</div><div class="sub">${L.ah_pct != null ? `${nf(L.ah_pct, 0)} % av ny (${b.newCarAh} Ah)` : ""}</div></div>
+      <div class="card"><div class="label">Celleavvik</div><div class="value">${L.spread} mV</div><div class="sub">maks − min</div></div>
+    </div>
+
+    <h2>Celler</h2>
+    <div class="panel">
+      <div class="panel-head"><span class="title">96 celler, avvik fra snitt</span><span class="meta">${dateShort(L.at)} kl. ${clock(L.at)}</span></div>
+      <div id="cells"></div>
+      <div class="stats">
+        <span>Laveste (#${L.min_cell})<strong>${nf(L.cell_min / 1000, 3)} V</strong></span>
+        <span>Snitt<strong>${nf(L.cell_avg / 1000, 3)} V</strong></span>
+        <span>Høyeste (#${L.max_cell})<strong>${nf(L.cell_max / 1000, 3)} V</strong></span>
+        <span>Pakke<strong>${nf(L.pack_v, 1)} V</strong></span>
+        <span>Batteri<strong>${nf(L.soc, 0)} %</strong></span>
+        <span>Ved måling<strong>${clock(L.at)}</strong></span>
+      </div>
+    </div>
+
+    <h2>Temperatur</h2>
+    <div class="panel temps">${L.temps.length ? L.temps.map((t, i) => `<span>Sensor ${i + 1}: <strong>${nf(t, 0)} °C</strong></span>`).join("") : `<span class="viz-empty">Ingen temperaturer</span>`}</div>
+
+    <h2>Utvikling</h2>
+    <div class="seg" role="group" aria-label="Periode">
+      ${[["90", "3 mnd"], ["365", "1 år"], ["all", "Alt"]].map(([v, l]) => `<button data-range="${v}" aria-pressed="${range === v}">${l}</button>`).join("")}
+    </div>
+    <div class="multiples">
+      ${[["soh", "SOH", "%"], ["hx", "Hx", "%"], ["ah", "Kapasitet", "Ah"], ["spread", "Celleavvik", "mV"]].map(([k, l, u]) => `
+        <div class="panel"><div class="panel-head"><span class="title">${l}</span><span class="meta">${u}</span></div><div data-chart="${k}"></div></div>`).join("")}
+    </div>
+    <div class="actions"><button class="btn link" id="toggle-table">${showTable ? "Skjul tabell" : "Vis som tabell"}</button></div>
+    ${showTable ? `<div class="panel table-wrap"><table class="data">
+      <thead><tr><th>Dato</th><th>SOH %</th><th>Hx %</th><th>Ah</th><th>Avvik mV</th><th>°C</th></tr></thead>
+      <tbody>${[...H].reverse().map((r) => `<tr><td>${dateShort(r.at)}</td><td>${nf(r.soh, 0)}</td><td>${nf(r.hx, 1)}</td><td>${nf(r.ah, 1)}</td><td>${r.spread}</td><td>${nf(r.temp, 0)}</td></tr>`).join("")}</tbody>
+    </table></div>` : ""}
+    <footer><button class="btn link" id="logout">Logg ut</button></footer>`;
+
+  cellChart(document.getElementById("cells"), L.cells, L.cell_avg);
+  const opts = { soh: { decimals: 0, unit: "%", minSpan: 2, label: "SOH" }, hx: { decimals: 1, unit: "%", minSpan: 2, label: "Hx" }, ah: { decimals: 1, unit: "Ah", minSpan: 1, label: "Kapasitet" }, spread: { decimals: 0, unit: "mV", minSpan: 10, label: "Celleavvik" } };
+  for (const host of document.querySelectorAll("[data-chart]")) {
+    const k = host.dataset.chart;
+    lineChart(host, H.map((r) => ({ at: r.at, value: r[k] })), opts[k]);
+  }
+}
+
 // ------------------------------------------------------------ handlinger
 
 async function refresh() {
   try {
-    view = await api("/api/state");
-    render();
+    const [v, b] = await Promise.all([api("/api/state"), page === "battery" ? api(`/api/battery?days=${range}`) : null]);
+    // Ikke tegn på nytt (og mist hover) når ingenting har endret seg.
+    const sig = JSON.stringify([v.state, v.command, v.sessions, v.runs, v.schedules, b && b.lastMeasured, page]);
+    view = v;
+    if (b) battery = b;
+    if (sig !== lastSig) { lastSig = sig; render(); }
   } catch (e) {
     if (e.message !== "Ikke innlogget") console.warn(e);
   }
@@ -321,6 +408,8 @@ $app.addEventListener("click", async (ev) => {
   const t = ev.target.closest("button");
   if (!t) return;
   if (t.dataset.action) return climate(t.dataset.action);
+  if (t.dataset.range) { range = t.dataset.range; battery = null; lastSig = ""; render(); return refresh(); }
+  if (t.id === "toggle-table") { showTable = !showTable; return render(); }
   if (t.dataset.day) {
     t.setAttribute("aria-pressed", t.getAttribute("aria-pressed") === "true" ? "false" : "true");
     return saveSched(t.closest(".sched"));
@@ -350,6 +439,15 @@ $app.addEventListener("change", (ev) => {
   const el = ev.target.closest(".sched");
   if (el && ev.target.dataset.field) saveSched(el);
 });
+
+window.addEventListener("hashchange", () => {
+  page = location.hash === "#batteri" ? "battery" : "main";
+  lastSig = "";
+  render();
+  refresh();
+});
+let resizeTimer;
+window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => page === "battery" && render(), 150); });
 
 document.addEventListener("visibilitychange", () => (document.hidden ? stopPolling() : refresh()));
 

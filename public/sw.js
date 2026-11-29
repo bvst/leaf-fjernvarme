@@ -1,6 +1,6 @@
 // Service worker: app-skall i cache (så appen åpner raskt) og push-varsler.
-const CACHE = "leaf-v1";
-const SHELL = ["/", "/app.js", "/style.css", "/manifest.webmanifest", "/icons/icon.svg", "/icons/icon-192.png"];
+const CACHE = "leaf-v2";
+const SHELL = ["/", "/app.js", "/charts.js", "/style.css", "/manifest.webmanifest", "/icons/icon.svg", "/icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

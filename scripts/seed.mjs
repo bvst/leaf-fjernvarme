@@ -22,7 +22,7 @@ const localToUtc = (y, m, d, h, mi) => {
 const q = (v) => (v === null ? "NULL" : typeof v === "number" ? String(v) : `'${String(v).replace(/'/g, "''")}'`);
 
 const sql = [
-  "DELETE FROM state; DELETE FROM climate_sessions; DELETE FROM commands; DELETE FROM schedule_runs; DELETE FROM events;",
+  "DELETE FROM state; DELETE FROM climate_sessions; DELETE FROM commands; DELETE FROM schedule_runs; DELETE FROM events; DELETE FROM battery_snapshots; DELETE FROM bms_live;",
   "DELETE FROM schedules; INSERT INTO schedules (id, days, time, enabled, lead_min) VALUES (1, '1,2,3,4,5', '07:15', 1, 10);",
 ];
 const t = parts(now);
@@ -59,6 +59,32 @@ st("charging", "finished", 34 * 60_000);
 st("v12", 12.6, 4 * 60_000);
 st("climate", "off", 34 * 60_000);
 st("device", false, 4 * 60_000);
+
+// Batterihistorikk: ett bilde per døgn i 400 døgn. Sakte aldring, sesongvariasjon i temperatur,
+// og en celle (#42) som gradvis blir svakere – slik LeafSpy-brukere ofte ser.
+{
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 400; i >= 0; i--) {
+    const at = now - i * 86400_000 - 3 * 3600_000 + Math.round(rnd() * 3600_000);
+    const age = (400 - i) / 400;
+    const doy = new Date(at).getUTCMonth() * 30.4 + new Date(at).getUTCDate();
+    const temp = Math.round(8 + 11 * Math.sin(((doy - 110) / 365) * 2 * Math.PI) + (rnd() - 0.5) * 4);
+    const hx = Math.round((78.6 - 3.1 * age + (rnd() - 0.5) * 0.4) * 100) / 100;
+    const ah = Math.round((52.4 - 2.1 * age + (temp - 10) * 0.03 + (rnd() - 0.5) * 0.2) * 100) / 100;
+    const soh = Math.round(79.4 - 3.2 * age); // bilen rapporterer heltall, og verdien faller i trinn
+    const soc = Math.round(40 + rnd() * 50);
+    const base = 3600 + soc * 5.2;
+    const cells = Array.from({ length: 96 }, (_, c) => Math.round(base + (rnd() - 0.5) * 12 - (c === 41 ? 6 + 14 * age : 0)));
+    const min = Math.min(...cells), max = Math.max(...cells);
+    const avg = Math.round((cells.reduce((a, b) => a + b, 0) / 96) * 10) / 10;
+    const temps = [temp, temp + 1, temp];
+    sql.push(`INSERT INTO battery_snapshots (at, soc, soh, hx, ah, pack_v, cell_min, cell_max, cell_avg, min_cell, max_cell, temps, cells) VALUES (${at}, ${soc}, ${soh}, ${hx}, ${ah}, ${Math.round(cells.reduce((a, b) => a + b, 0) / 10) / 100}, ${min}, ${max}, ${avg}, ${cells.indexOf(min) + 1}, ${cells.indexOf(max) + 1}, ${q(JSON.stringify(temps))}, ${q(JSON.stringify(cells))});`);
+    if (i === 0) {
+      for (let c = 0; c < 96; c++) sql.push(`INSERT INTO bms_live VALUES ('c${String(c + 1).padStart(2, "0")}', ${cells[c]}, ${at});`);
+    }
+  }
+}
 
 const file = join(tmpdir(), `leaf-seed-${now}.sql`);
 writeFileSync(file, sql.join("\n"));

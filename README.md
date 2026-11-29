@@ -8,7 +8,9 @@ OVMS kan brukes i stedet for WiCAN uten å endre appen.
 - `docs/steg2-arkitektur.md` – arkitektur og tillegg
 - `docs/steg3a-lesetest.md` – første test i bilen (bare lesing)
 - `docs/steg3b-retained-og-wican.md` – retained etter dvale, WiCAN-test
+- `docs/batterihelse.md` – SOH, Hx, celler og temperatur fra LBC via WiCAN
 - `docs/oppsett.md` – Cloudflare, EMQX og lokal utvikling
+- `wican/leaf-aze0.json` – WiCAN-profil (generert av `scripts/make-wican-profile.mjs`)
 
 ```
 src/            Worker: API, passkey, webhook, tidsplan, push, adaptere (wican/ovms/demo)

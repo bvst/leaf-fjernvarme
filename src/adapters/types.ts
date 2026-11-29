@@ -17,9 +17,16 @@ export interface Ack {
   detail?: string;
 }
 
+/**
+ * Batteridata fra LBC (diagnose 0x79B → 0x7BB) og 0x5BC. Kan komme i biter.
+ * Nøkler: soh, hx, ah (Ah), packv (V), t1..t4 (°C), c01..c96 (mV).
+ */
+export type BmsPatch = Record<string, number>;
+
 export interface Inbound {
   patch?: StatePatch;
   ack?: Ack;
+  bms?: BmsPatch;
 }
 
 export interface MqttPublish {

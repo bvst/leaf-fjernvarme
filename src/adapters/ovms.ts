@@ -51,6 +51,32 @@ export function ovmsAdapter(user: string, vehicle: string): VehicleAdapter {
         case "v/c/pilot":
           pilot = payload === "yes";
           return { patch: { device: true } };
+        // Batterihelse (OVMS poller LBC selv: grupper 01, 02, 04)
+        case "v/b/soh":
+          return Number.isFinite(n) && n > 0 ? { bms: { soh: n } } : null;
+        case "xnl/v/b/hx":
+          return Number.isFinite(n) && n > 0 ? { bms: { hx: n } } : null;
+        case "v/b/cac":
+          return Number.isFinite(n) && n > 0 ? { bms: { ah: n } } : null;
+        case "v/b/voltage":
+          return Number.isFinite(n) && n > 100 ? { bms: { packv: n } } : null;
+        case "v/b/c/voltage": {
+          // kommaseparert, volt per celle
+          const bms: Record<string, number> = {};
+          payload.split(",").forEach((v, i) => {
+            const mv = Math.round(Number(v) * 1000);
+            if (i < 96 && mv > 2000 && mv < 5000) bms[`c${String(i + 1).padStart(2, "0")}`] = mv;
+          });
+          return Object.keys(bms).length ? { bms } : null;
+        }
+        case "v/b/c/temp": {
+          const bms: Record<string, number> = {};
+          payload.split(",").slice(0, 4).forEach((v, i) => {
+            const t = Number(v);
+            if (Number.isFinite(t) && t > -40 && t < 80) bms[`t${i + 1}`] = Math.round(t * 10) / 10;
+          });
+          return Object.keys(bms).length ? { bms } : null;
+        }
         case "v/c/state": {
           let c: Charging = "none";
           if (payload === "charging" || payload === "topoff") c = "charging";

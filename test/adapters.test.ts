@@ -11,7 +11,7 @@ describe("WiCAN-adapter", () => {
   });
 
   it("leser autopid fra CAN-filtrene", () => {
-    const r = a.ingest("wican/abc123/autopid", JSON.stringify({ soc: 78.5016, chg: 4, ac_relay: 32, hvac_b0: 0, hvac_b1: 0x4b, battery_voltage: 13.91 }));
+    const r = a.ingest("wican/abc123/autopid", JSON.stringify({ soc: 78.5016, chg_b5: 0x08, chg_b3: 0x20, chg_b4: 0, hvac_b0: 0, hvac_b1: 0x4b, battery_voltage: 13.91 }));
     expect(r?.patch).toEqual({ soc: 78.5, charging: "charging", climate: "on", v12: 13.91, device: true });
   });
 

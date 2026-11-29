@@ -1,0 +1,608 @@
+{
+  "car_model": "Nissan: Leaf AZE0 2013-2017 (24 kWh) – leaf-fjernvarme",
+  "init": "",
+  "pids": [
+    {
+      "pid": "2101",
+      "pid_init": "ATSH79B;ATFCSH79B;ATFCSD300000;ATFCSM1;ATCRA7BB;",
+      "bus": "ch",
+      "parameters": [
+        {
+          "name": "lbc_hx",
+          "expression": "(B34*256+B35)/100",
+          "unit": "%"
+        },
+        {
+          "name": "lbc_ah",
+          "expression": "(B42*65536+B43*256+B44)/10000",
+          "unit": "Ah"
+        }
+      ]
+    },
+    {
+      "pid": "2102",
+      "pid_init": "ATSH79B;ATFCSH79B;ATFCSD300000;ATFCSM1;ATCRA7BB;",
+      "bus": "ch",
+      "parameters": [
+        {
+          "name": "c01",
+          "expression": "B4*256+B5",
+          "unit": "mV"
+        },
+        {
+          "name": "c02",
+          "expression": "B6*256+B7",
+          "unit": "mV"
+        },
+        {
+          "name": "c03",
+          "expression": "B9*256+B10",
+          "unit": "mV"
+        },
+        {
+          "name": "c04",
+          "expression": "B11*256+B12",
+          "unit": "mV"
+        },
+        {
+          "name": "c05",
+          "expression": "B13*256+B14",
+          "unit": "mV"
+        },
+        {
+          "name": "c06",
+          "expression": "B15*256+B17",
+          "unit": "mV"
+        },
+        {
+          "name": "c07",
+          "expression": "B18*256+B19",
+          "unit": "mV"
+        },
+        {
+          "name": "c08",
+          "expression": "B20*256+B21",
+          "unit": "mV"
+        },
+        {
+          "name": "c09",
+          "expression": "B22*256+B23",
+          "unit": "mV"
+        },
+        {
+          "name": "c10",
+          "expression": "B25*256+B26",
+          "unit": "mV"
+        },
+        {
+          "name": "c11",
+          "expression": "B27*256+B28",
+          "unit": "mV"
+        },
+        {
+          "name": "c12",
+          "expression": "B29*256+B30",
+          "unit": "mV"
+        },
+        {
+          "name": "c13",
+          "expression": "B31*256+B33",
+          "unit": "mV"
+        },
+        {
+          "name": "c14",
+          "expression": "B34*256+B35",
+          "unit": "mV"
+        },
+        {
+          "name": "c15",
+          "expression": "B36*256+B37",
+          "unit": "mV"
+        },
+        {
+          "name": "c16",
+          "expression": "B38*256+B39",
+          "unit": "mV"
+        },
+        {
+          "name": "c17",
+          "expression": "B41*256+B42",
+          "unit": "mV"
+        },
+        {
+          "name": "c18",
+          "expression": "B43*256+B44",
+          "unit": "mV"
+        },
+        {
+          "name": "c19",
+          "expression": "B45*256+B46",
+          "unit": "mV"
+        },
+        {
+          "name": "c20",
+          "expression": "B47*256+B49",
+          "unit": "mV"
+        },
+        {
+          "name": "c21",
+          "expression": "B50*256+B51",
+          "unit": "mV"
+        },
+        {
+          "name": "c22",
+          "expression": "B52*256+B53",
+          "unit": "mV"
+        },
+        {
+          "name": "c23",
+          "expression": "B54*256+B55",
+          "unit": "mV"
+        },
+        {
+          "name": "c24",
+          "expression": "B57*256+B58",
+          "unit": "mV"
+        },
+        {
+          "name": "c25",
+          "expression": "B59*256+B60",
+          "unit": "mV"
+        },
+        {
+          "name": "c26",
+          "expression": "B61*256+B62",
+          "unit": "mV"
+        },
+        {
+          "name": "c27",
+          "expression": "B63*256+B65",
+          "unit": "mV"
+        },
+        {
+          "name": "c28",
+          "expression": "B66*256+B67",
+          "unit": "mV"
+        },
+        {
+          "name": "c29",
+          "expression": "B68*256+B69",
+          "unit": "mV"
+        },
+        {
+          "name": "c30",
+          "expression": "B70*256+B71",
+          "unit": "mV"
+        },
+        {
+          "name": "c31",
+          "expression": "B73*256+B74",
+          "unit": "mV"
+        },
+        {
+          "name": "c32",
+          "expression": "B75*256+B76",
+          "unit": "mV"
+        },
+        {
+          "name": "c33",
+          "expression": "B77*256+B78",
+          "unit": "mV"
+        },
+        {
+          "name": "c34",
+          "expression": "B79*256+B81",
+          "unit": "mV"
+        },
+        {
+          "name": "c35",
+          "expression": "B82*256+B83",
+          "unit": "mV"
+        },
+        {
+          "name": "c36",
+          "expression": "B84*256+B85",
+          "unit": "mV"
+        },
+        {
+          "name": "c37",
+          "expression": "B86*256+B87",
+          "unit": "mV"
+        },
+        {
+          "name": "c38",
+          "expression": "B89*256+B90",
+          "unit": "mV"
+        },
+        {
+          "name": "c39",
+          "expression": "B91*256+B92",
+          "unit": "mV"
+        },
+        {
+          "name": "c40",
+          "expression": "B93*256+B94",
+          "unit": "mV"
+        },
+        {
+          "name": "c41",
+          "expression": "B95*256+B97",
+          "unit": "mV"
+        },
+        {
+          "name": "c42",
+          "expression": "B98*256+B99",
+          "unit": "mV"
+        },
+        {
+          "name": "c43",
+          "expression": "B100*256+B101",
+          "unit": "mV"
+        },
+        {
+          "name": "c44",
+          "expression": "B102*256+B103",
+          "unit": "mV"
+        },
+        {
+          "name": "c45",
+          "expression": "B105*256+B106",
+          "unit": "mV"
+        },
+        {
+          "name": "c46",
+          "expression": "B107*256+B108",
+          "unit": "mV"
+        },
+        {
+          "name": "c47",
+          "expression": "B109*256+B110",
+          "unit": "mV"
+        },
+        {
+          "name": "c48",
+          "expression": "B111*256+B113",
+          "unit": "mV"
+        },
+        {
+          "name": "c49",
+          "expression": "B114*256+B115",
+          "unit": "mV"
+        },
+        {
+          "name": "c50",
+          "expression": "B116*256+B117",
+          "unit": "mV"
+        },
+        {
+          "name": "c51",
+          "expression": "B118*256+B119",
+          "unit": "mV"
+        },
+        {
+          "name": "c52",
+          "expression": "B121*256+B122",
+          "unit": "mV"
+        },
+        {
+          "name": "c53",
+          "expression": "B123*256+B124",
+          "unit": "mV"
+        },
+        {
+          "name": "c54",
+          "expression": "B125*256+B126",
+          "unit": "mV"
+        },
+        {
+          "name": "c55",
+          "expression": "B127*256+B129",
+          "unit": "mV"
+        },
+        {
+          "name": "c56",
+          "expression": "B130*256+B131",
+          "unit": "mV"
+        },
+        {
+          "name": "c57",
+          "expression": "B132*256+B133",
+          "unit": "mV"
+        },
+        {
+          "name": "c58",
+          "expression": "B134*256+B135",
+          "unit": "mV"
+        },
+        {
+          "name": "c59",
+          "expression": "B137*256+B138",
+          "unit": "mV"
+        },
+        {
+          "name": "c60",
+          "expression": "B139*256+B140",
+          "unit": "mV"
+        },
+        {
+          "name": "c61",
+          "expression": "B141*256+B142",
+          "unit": "mV"
+        },
+        {
+          "name": "c62",
+          "expression": "B143*256+B145",
+          "unit": "mV"
+        },
+        {
+          "name": "c63",
+          "expression": "B146*256+B147",
+          "unit": "mV"
+        },
+        {
+          "name": "c64",
+          "expression": "B148*256+B149",
+          "unit": "mV"
+        },
+        {
+          "name": "c65",
+          "expression": "B150*256+B151",
+          "unit": "mV"
+        },
+        {
+          "name": "c66",
+          "expression": "B153*256+B154",
+          "unit": "mV"
+        },
+        {
+          "name": "c67",
+          "expression": "B155*256+B156",
+          "unit": "mV"
+        },
+        {
+          "name": "c68",
+          "expression": "B157*256+B158",
+          "unit": "mV"
+        },
+        {
+          "name": "c69",
+          "expression": "B159*256+B161",
+          "unit": "mV"
+        },
+        {
+          "name": "c70",
+          "expression": "B162*256+B163",
+          "unit": "mV"
+        },
+        {
+          "name": "c71",
+          "expression": "B164*256+B165",
+          "unit": "mV"
+        },
+        {
+          "name": "c72",
+          "expression": "B166*256+B167",
+          "unit": "mV"
+        },
+        {
+          "name": "c73",
+          "expression": "B169*256+B170",
+          "unit": "mV"
+        },
+        {
+          "name": "c74",
+          "expression": "B171*256+B172",
+          "unit": "mV"
+        },
+        {
+          "name": "c75",
+          "expression": "B173*256+B174",
+          "unit": "mV"
+        },
+        {
+          "name": "c76",
+          "expression": "B175*256+B177",
+          "unit": "mV"
+        },
+        {
+          "name": "c77",
+          "expression": "B178*256+B179",
+          "unit": "mV"
+        },
+        {
+          "name": "c78",
+          "expression": "B180*256+B181",
+          "unit": "mV"
+        },
+        {
+          "name": "c79",
+          "expression": "B182*256+B183",
+          "unit": "mV"
+        },
+        {
+          "name": "c80",
+          "expression": "B185*256+B186",
+          "unit": "mV"
+        },
+        {
+          "name": "c81",
+          "expression": "B187*256+B188",
+          "unit": "mV"
+        },
+        {
+          "name": "c82",
+          "expression": "B189*256+B190",
+          "unit": "mV"
+        },
+        {
+          "name": "c83",
+          "expression": "B191*256+B193",
+          "unit": "mV"
+        },
+        {
+          "name": "c84",
+          "expression": "B194*256+B195",
+          "unit": "mV"
+        },
+        {
+          "name": "c85",
+          "expression": "B196*256+B197",
+          "unit": "mV"
+        },
+        {
+          "name": "c86",
+          "expression": "B198*256+B199",
+          "unit": "mV"
+        },
+        {
+          "name": "c87",
+          "expression": "B201*256+B202",
+          "unit": "mV"
+        },
+        {
+          "name": "c88",
+          "expression": "B203*256+B204",
+          "unit": "mV"
+        },
+        {
+          "name": "c89",
+          "expression": "B205*256+B206",
+          "unit": "mV"
+        },
+        {
+          "name": "c90",
+          "expression": "B207*256+B209",
+          "unit": "mV"
+        },
+        {
+          "name": "c91",
+          "expression": "B210*256+B211",
+          "unit": "mV"
+        },
+        {
+          "name": "c92",
+          "expression": "B212*256+B213",
+          "unit": "mV"
+        },
+        {
+          "name": "c93",
+          "expression": "B214*256+B215",
+          "unit": "mV"
+        },
+        {
+          "name": "c94",
+          "expression": "B217*256+B218",
+          "unit": "mV"
+        },
+        {
+          "name": "c95",
+          "expression": "B219*256+B220",
+          "unit": "mV"
+        },
+        {
+          "name": "c96",
+          "expression": "B221*256+B222",
+          "unit": "mV"
+        },
+        {
+          "name": "lbc_packv",
+          "expression": "(B223*256+B225)/100",
+          "unit": "V"
+        }
+      ]
+    },
+    {
+      "pid": "2104",
+      "pid_init": "ATSH79B;ATFCSH79B;ATFCSD300000;ATFCSM1;ATCRA7BB;",
+      "bus": "ch",
+      "parameters": [
+        {
+          "name": "lbc_t1",
+          "expression": "B6",
+          "unit": "°C"
+        },
+        {
+          "name": "lbc_t2",
+          "expression": "B10",
+          "unit": "°C"
+        },
+        {
+          "name": "lbc_t3",
+          "expression": "B13",
+          "unit": "°C"
+        },
+        {
+          "name": "lbc_t4",
+          "expression": "B17",
+          "unit": "°C"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "frame_id": 1371,
+      "bus": "ch",
+      "parameters": [
+        {
+          "name": "soc",
+          "expression": "[B0:B1]/640",
+          "unit": "%"
+        }
+      ]
+    },
+    {
+      "frame_id": 912,
+      "bus": "ch",
+      "parameters": [
+        {
+          "name": "chg_b5",
+          "expression": "B5",
+          "unit": ""
+        },
+        {
+          "name": "chg_b3",
+          "expression": "B3",
+          "unit": ""
+        },
+        {
+          "name": "chg_b4",
+          "expression": "B4",
+          "unit": ""
+        }
+      ]
+    },
+    {
+      "frame_id": 1355,
+      "bus": "ch",
+      "parameters": [
+        {
+          "name": "hvac_b0",
+          "expression": "B0",
+          "unit": ""
+        },
+        {
+          "name": "hvac_b1",
+          "expression": "B1",
+          "unit": ""
+        }
+      ]
+    },
+    {
+      "frame_id": 1468,
+      "bus": "ch",
+      "parameters": [
+        {
+          "name": "soh_b4",
+          "expression": "B4",
+          "unit": ""
+        }
+      ]
+    }
+  ],
+  "_notes": {
+    "awake_only": "Sett Automate > Settings: pause voltage = 13.0 V, så polles LBC bare når DC/DC er på (bilen kjører, lader eller har klima på).",
+    "period": "Grupper 2101/2102/2104: 300 s. CAN-filtre: 30 s.",
+    "source": "Byteposisjoner fra OVMS vehicle_nissanleaf.cpp (PollReply_Battery/BMS_Volt/BMS_Temp, 0x5BC), omregnet til WiCAN-indekser med rammebytes."
+  }
+}

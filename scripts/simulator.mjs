@@ -23,7 +23,7 @@ const SPEED = +arg("speed", 1);
 const CA = arg("ca");
 const IGNORE_RETAINED = process.argv.includes("--ignore-retained"); // test av reserve-sending
 
-const car = { soc: 64.5, charging: false, climate: false, climateSince: 0, v12: 12.6 };
+const car = { soc: 64.5, charging: process.argv.includes("--charging"), climate: false, climateSince: 0, v12: 12.6 };
 const executed = new Set(); // tapes ved dvale, som variabler i et WiCAN-skript
 let client = null;
 let awakeSince = 0;
@@ -36,6 +36,21 @@ function autopid() {
     hvac_b0: car.climate ? 0x10 : 0, hvac_b1: car.climate ? 0x4b : 0, battery_voltage: v12,
   };
 }
+
+// LBC-data (grupper 01/02/04 + 0x5BC), slik WiCAN-profilen wican/leaf-aze0.json publiserer dem.
+// Sendes i to meldinger for å teste at backend setter sammen biter.
+function lbc() {
+  const base = 3600 + car.soc * 5.2;
+  const cells = {};
+  for (let c = 1; c <= 96; c++) cells[`c${String(c).padStart(2, "0")}`] = Math.round(base + (Math.random() - 0.5) * 12 - (c === 42 ? 18 : 0));
+  return [
+    { lbc_hx: 75.42, lbc_ah: 50.31, soh_b4: 76 << 1, lbc_t1: 11, lbc_t2: 12, lbc_t3: 255, lbc_t4: 11, lbc_packv: 381.6,
+      ...Object.fromEntries(Object.entries(cells).slice(0, 48)) },
+    Object.fromEntries(Object.entries(cells).slice(48)),
+  ];
+}
+let lastLbc = 0;
+const LBC_EVERY = +arg("lbc-every", 300); // s, som autopid-perioden i profilen
 
 function wake(reason) {
   if (client) return;
@@ -96,6 +111,13 @@ setInterval(() => {
   }
   if (!client) return;
   client.publish(`wican/${ID}/autopid`, JSON.stringify(autopid()));
+  // LBC polles bare når bilen er våken (pause voltage 13,0 V i WiCAN): lading eller klima.
+  const awake = car.charging || car.climate;
+  if (awake && Date.now() - lastLbc > LBC_EVERY * 1000) {
+    lastLbc = Date.now();
+    for (const part of lbc()) client.publish(`wican/${ID}/autopid`, JSON.stringify(part));
+    log("LBC-data publisert");
+  }
   if (SLEEP_AFTER && !car.climate && !car.charging && Date.now() - awakeSince > SLEEP_AFTER * 1000) sleep();
 }, 5000);
 

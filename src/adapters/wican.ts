@@ -1,4 +1,4 @@
-import type { Charging, Inbound, MqttPublish, VehicleAdapter, CommandOut, StatePatch } from "./types";
+import type { BmsPatch, Charging, Inbound, MqttPublish, VehicleAdapter, CommandOut, StatePatch } from "./types";
 
 /**
  * WiCAN Pro.
@@ -18,9 +18,10 @@ export const ACK_TOPIC = "leaf/v1/ack";
 /** Nøkkelnavn i autopid-JSON (navnet på parameteren i WiCAN). */
 export const KEYS = {
   soc: "soc",                // 0x55B: [B0:B1]/640
-  chg: "chg",                // 0x390: (B5 >> 1) & 0x3F, se decodeCharger
-  acRelay: "ac_relay",       // 0x390: B3 & 0x20
-  qcRelay: "qc_relay",       // 0x390: B4 & 0x40
+  chgB5: "chg_b5",           // 0x390 rå B5: status = (B5 >> 1) & 0x3F, se decodeCharger
+  chgB3: "chg_b3",           // 0x390 rå B3: AC-relé = B3 & 0x20
+  chgB4: "chg_b4",           // 0x390 rå B4: CHAdeMO-relé = B4 & 0x40
+  sohB4: "soh_b4",           // 0x5BC rå B4: SOH = (B4 >> 1) & 0x7F
   hvacB0: "hvac_b0",         // 0x54B: B0
   hvacB1: "hvac_b1",         // 0x54B: B1
   voltage: ["battery_voltage", "batt_voltage", "voltage"], // WiCANs egen 12 V-måling
@@ -42,6 +43,34 @@ export function decodeHvac(b0: number, b1: number): "on" | "off" {
   if (b1 === 0x4b || b1 === 0x71) return "on";
   if (b0 === 0x10 && b1 !== 0x00) return "on";
   return "off";
+}
+
+const s8 = (b: number) => (b > 127 ? b - 256 : b);
+
+/** LBC-parametre fra WiCAN-profilen (scripts/lbc-map.mjs) → kanoniske nøkler. */
+export function decodeBms(o: Record<string, unknown>): BmsPatch {
+  const out: BmsPatch = {};
+  const sohB4 = num(o[KEYS.sohB4]);
+  if (sohB4 !== undefined) {
+    const soh = (sohB4 >> 1) & 0x7f;
+    if (soh > 0 && soh <= 100) out.soh = soh;
+  }
+  const hx = num(o.lbc_hx);
+  if (hx !== undefined && hx > 0 && hx < 200) out.hx = Math.round(hx * 100) / 100;
+  const ah = num(o.lbc_ah);
+  if (ah !== undefined && ah > 0 && ah < 200) out.ah = Math.round(ah * 100) / 100;
+  const pv = num(o.lbc_packv);
+  if (pv !== undefined && pv > 100 && pv < 500) out.packv = pv;
+  for (let t = 1; t <= 4; t++) {
+    const raw = num(o[`lbc_t${t}`]);
+    if (raw !== undefined && raw !== 0xff) out[`t${t}`] = s8(raw);
+  }
+  for (let c = 1; c <= 96; c++) {
+    const k = `c${String(c).padStart(2, "0")}`;
+    const mv = num(o[k]);
+    if (mv !== undefined && mv > 2000 && mv < 5000) out[k] = Math.round(mv); // ugyldige celler (0xFFFF) hoppes over
+  }
+  return out;
 }
 
 function num(v: unknown): number | undefined {
@@ -81,9 +110,9 @@ export function wicanAdapter(deviceId: string): VehicleAdapter {
         const patch: StatePatch = {};
         const soc = num(o[KEYS.soc]);
         if (soc !== undefined && soc >= 0 && soc <= 100) patch.soc = Math.round(soc * 10) / 10;
-        const chg = num(o[KEYS.chg]);
-        if (chg !== undefined) {
-          patch.charging = decodeCharger(chg, !!num(o[KEYS.acRelay]), !!num(o[KEYS.qcRelay]));
+        const b5 = num(o[KEYS.chgB5]);
+        if (b5 !== undefined) {
+          patch.charging = decodeCharger((b5 >> 1) & 0x3f, ((num(o[KEYS.chgB3]) ?? 0) & 0x20) !== 0, ((num(o[KEYS.chgB4]) ?? 0) & 0x40) !== 0);
         }
         const b0 = num(o[KEYS.hvacB0]);
         const b1 = num(o[KEYS.hvacB1]);
@@ -94,7 +123,8 @@ export function wicanAdapter(deviceId: string): VehicleAdapter {
         }
         // Når WiCAN publiserer, er den online.
         patch.device = true;
-        return { patch };
+        const bms = decodeBms(o);
+        return Object.keys(bms).length ? { patch, bms } : { patch };
       }
       return null;
     },
